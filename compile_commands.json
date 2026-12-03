@@ -1,0 +1,16 @@
+[
+  {
+    "arguments": [
+      "/usr/bin/gcc",
+      "-c",
+      "-I./include/",
+      "./lib/libraylib.a",
+      "-o",
+      "./build/game",
+      "./src/main.c"
+    ],
+    "directory": "/home/artijavoid/programming/Basic-breakout-game-C",
+    "file": "/home/artijavoid/programming/Basic-breakout-game-C/src/main.c",
+    "output": "/home/artijavoid/programming/Basic-breakout-game-C/build/game"
+  }
+]

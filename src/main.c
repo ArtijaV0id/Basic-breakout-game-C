@@ -5,7 +5,7 @@
 #include "raylib.h"
 #include "platform.h"
 #include "blocks.h"
-//#include "ball.h"
+#include "ball.h"
 
 int main(){
     const size_t SCREEN_WIDTH = 500;
