@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdbool.h>
 #include <stdlib.h>
+#include <stdbool.h>
 
 #include "raylib.h"
 #include "platform.h"
@@ -18,11 +19,12 @@ int main(){
         .height = 30
     };
 
-    Rectangle blocks = {
+    Block blocks = {
         .x = 50,
         .y = 50,
         .width = 100,
-        .height = 30
+        .height = 30,
+        .active = true,
     };
 
     BallSize ball_size = {.radius = 20};
@@ -50,6 +52,10 @@ int main(){
     blocksArr->count = 0;
     blocksArr->size = 0;
     
+    bool ball_is_alive = true;
+    unsigned short lives = 3;
+
+
     BlockGridArray(blocksArr, &blocks, 16);
 
     while(!WindowShouldClose()){
@@ -64,12 +70,7 @@ int main(){
         PlatformMove(&platform);
 
 
-        DrawBall(ball_pos, ball_size, BLACK);
-        BallMove(
-            &ball_pos, 
-            &ball_size,
-            &ball_speed
-        );
+        BallDestroy(&ball_pos, &ball_speed, &ball_size, platform, &ball_is_alive, &lives);
         //DrawPlatform(ball_coll, GREEN);
         //printf("%f\n", ball_coll.x); // FOr position debugging or hitbox :)`
         BallCollisionMove(&ball_coll, &ball_pos);
@@ -86,12 +87,16 @@ int main(){
         int padding = 10; 
 
         //TODO: Change thos loop to draw platforms individually
-        for (int i = 0; i < 4; i++) {       // Columns
-            for (int j = 0; j < 4; j++) {   // Rows
+        
+        for (int i = 0; i < 4; i++) {
+            for (int j = 0; j < 4; j++) {
                 int total_index = (j * 4) + i;
 
+                // 1. Skip blocks that are already destroyed
+                if (!blocksArr->item[total_index].active) {
+                    continue;
+                }
 
-                // Calculate distinct X and Y positions for each iteration
                 float block_x = blocksArr->item[total_index].x + i * (blocks.width + padding);
                 float block_y = blocksArr->item[total_index].y + j * (blocks.height + padding);
 
@@ -102,25 +107,18 @@ int main(){
                     .height = blocks.height
                 };
 
-                //blocksArr->item[total_index].x = block_x;
-                //blocksArr->item[total_index].y = block_y;
+                // 2. Check collision before drawing
+                if (CheckCollisionRecs(local_block, ball_coll)) {
+                    blocksArr->item[total_index].active = false; // Destroy block
+                    ball_speed.y *= -1;                          // Bounce ball
+                    continue;                                    // Don't draw it this frame
+                }
 
-                DrawBlock(
-                    block_x,
-                    block_y,
-                    blocks.width,
-                    blocks.height,
-                    YELLOW
-                );
-                PlatformCollision(
-                    &local_block, 
-                    &ball_coll,
-                    &ball_pos,
-                    &ball_size,
-                    &ball_speed
-                );
+                // 3. Draw only surviving blocks
+                DrawBlock(block_x, block_y, blocks.width, blocks.height, YELLOW);
             }
         }
+
         
         EndDrawing();
     }
